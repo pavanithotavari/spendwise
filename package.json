@@ -12,7 +12,12 @@
   "version": "1.0.0",
   "description": "SpendWise is a personal finance app with a React frontend and an Express/MongoDB API. It includes account creation and login, a personal dashboard, transaction management, budgets, six-month analytics, and profile management.",
   "main": "setup.mongodb.js",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
+    "build": "cd backend && npm install && cd ../frontend && npm install --include=dev && npm run build",
+    "start": "node backend/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
