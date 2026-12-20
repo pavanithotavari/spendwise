@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.18.0"
+  },
+  "name": "spendwise",
+  "version": "1.0.0",
+  "description": "SpendWise is a personal finance app with a React frontend and an Express/MongoDB API. It includes account creation and login, a personal dashboard, transaction management, budgets, six-month analytics, and profile management.",
+  "main": "setup.mongodb.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

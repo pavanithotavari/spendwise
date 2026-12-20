@@ -1,0 +1,176 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise | Personal Finance</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="auth-shell" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand"><span class="brand-mark">S</span><span>SpendWise</span></div>
+      <div class="auth-tabs" aria-label="Authentication mode">
+        <button type="button" class="auth-tab active" data-auth="login">Login</button>
+        <button type="button" class="auth-tab" data-auth="signup">Sign up</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <label id="auth-name-row" class="auth-field hidden">
+          Full name
+          <input id="auth-name" type="text" placeholder="Jane Doe" maxlength="40">
+        </label>
+
+        <label>
+          Email
+          <input id="auth-email" type="email" placeholder="you@example.com" required>
+        </label>
+
+        <label>
+          Password
+          <input id="auth-password" type="password" placeholder="Enter your password" minlength="6" required>
+        </label>
+
+        <button type="submit" class="primary-btn auth-submit" id="auth-submit">Login</button>
+      </form>
+
+      <p class="auth-caption">Demo login: demo@spendwise.com / spendwise123</p>
+      <p class="auth-caption soft-caption">Secure, local-only personal finance tracking for your device.</p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">S</span><span>SpendWise</span></div>
+      <p class="nav-label">WORKSPACE</p>
+      <button class="nav-item active" data-view="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-item" data-view="transactions"><span>↔</span> Transactions</button>
+      <button class="nav-item" data-view="analytics"><span>▥</span> Analytics</button>
+      <button class="nav-item" data-view="budgets"><span>◎</span> Budgets</button>
+      <button class="nav-item" data-view="profile"><span>◉</span> Profile</button>
+      <div class="sidebar-bottom">
+        <div class="tip-icon">✦</div>
+        <strong>Small steps add up</strong>
+        <p>Track today. Build a better tomorrow.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">PERSONAL FINANCE</p><h1 id="page-title">Dashboard</h1></div>
+        <div class="top-actions">
+          <span class="date-pill" id="today"></span>
+          <button class="ghost-btn" id="logout-btn">Logout</button>
+          <button class="primary-btn" id="open-modal">＋ Add transaction</button>
+        </div>
+      </header>
+
+      <section id="dashboard-view">
+        <div class="welcome-row"><div><h2>Your money, in focus.</h2><p>A clear picture of where your money goes.</p></div><span class="status-dot">● Live overview</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total balance</span><span class="stat-icon purple">◈</span></div><div class="stat-value" id="balance">₹0</div><p class="stat-note">Income minus expenses</p></article>
+          <article class="stat-card"><div class="stat-top"><span>Total income</span><span class="stat-icon green">↗</span></div><div class="stat-value" id="income">₹0</div><p class="stat-note">Money received</p></article>
+          <article class="stat-card"><div class="stat-top"><span>Total expenses</span><span class="stat-icon orange">↘</span></div><div class="stat-value" id="expenses">₹0</div><p class="stat-note">Money spent</p></article>
+          <article class="stat-card"><div class="stat-top"><span>Monthly budget</span><span class="stat-icon blue">◎</span></div><div class="stat-value" id="budget-total">₹15,000</div><p class="stat-note" id="budget-caption">Set a budget you can stick to</p></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Spending overview</h3><p>Your expense categories</p></div><span class="mini-tag">All time</span></div><div class="chart-wrap"><canvas id="spending-chart"></canvas><div id="chart-empty" class="chart-empty">Add an expense to see your spending breakdown.</div></div></article>
+          <article class="panel budget-panel"><div class="panel-heading"><div><h3>Monthly budget</h3><p>Keep spending on track</p></div><button class="text-btn" id="edit-budget">Edit</button></div><div class="budget-number"><strong id="budget-used">₹0</strong><span id="budget-percent">0% used</span></div><div class="progress-track"><div class="progress-fill" id="budget-progress"></div></div><div class="budget-foot"><span>Spent</span><strong id="budget-spent">₹0</strong></div><div class="budget-foot"><span>Remaining</span><strong id="budget-remaining">₹15,000</strong></div><div class="budget-message" id="budget-message">You’re off to a fresh start. Keep it going!</div></article>
+        </div>
+
+        <article class="panel transactions-panel"><div class="panel-heading"><div><h3>Recent transactions</h3><p>Your latest money moves</p></div><button class="text-btn" id="view-all">View all →</button></div><div class="table-wrap"><table><thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th class="right">AMOUNT</th><th></th></tr></thead><tbody id="recent-list"></tbody></table><div class="empty-state" id="recent-empty"><div class="empty-symbol">↔</div><strong>No transactions yet</strong><p>Add your first income or expense to get started.</p><button class="primary-btn" id="empty-add">＋ Add transaction</button></div></div></article>
+      </section>
+
+      <section id="transactions-view" class="hidden">
+        <div class="section-intro"><div><h2>All transactions</h2><p>Review and manage your money moves.</p></div><input id="search-transactions" class="search-input" placeholder="Search transactions…"></div>
+        <article class="panel transactions-panel"><div class="table-wrap"><table><thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th class="right">AMOUNT</th><th></th></tr></thead><tbody id="all-list"></tbody></table><div class="empty-state" id="all-empty"><div class="empty-symbol">⌕</div><strong>No matching transactions</strong><p>Try another search or add a transaction.</p></div></div></article>
+      </section>
+
+      <section id="analytics-view" class="hidden">
+        <div class="section-intro"><div><h2>Your financial analytics</h2><p>Explore income, spending, and category trends over the last six months.</p></div></div>
+        <div class="stats-grid analytics-stats">
+          <article class="stat-card"><div class="stat-top"><span>Income · 6 months</span><span class="stat-icon green">↗</span></div><div class="stat-value" id="analytics-income">₹0</div><p class="stat-note">Recorded income</p></article>
+          <article class="stat-card"><div class="stat-top"><span>Expenses · 6 months</span><span class="stat-icon orange">↘</span></div><div class="stat-value" id="analytics-expenses">₹0</div><p class="stat-note">Recorded spending</p></article>
+          <article class="stat-card"><div class="stat-top"><span>Net cash flow</span><span class="stat-icon blue">⇄</span></div><div class="stat-value" id="analytics-net">₹0</div><p class="stat-note">Income minus expenses</p></article>
+          <article class="stat-card"><div class="stat-top"><span>Top expense category</span><span class="stat-icon purple">★</span></div><div class="stat-value analytics-category-value" id="analytics-top-category">—</div><p class="stat-note">By total amount spent</p></article>
+        </div>
+        <div class="analytics-grid">
+          <article class="panel analytics-panel">
+            <div class="panel-heading"><div><h3>Monthly cash flow</h3><p>Income and expenses by month</p></div><span class="mini-tag">Last 6 months</span></div>
+            <div class="analytics-chart-wrap"><canvas id="analytics-trend-chart"></canvas><div class="chart-empty" id="analytics-trend-empty">Add transactions to see your monthly cash flow.</div></div>
+          </article>
+          <article class="panel analytics-panel">
+            <div class="panel-heading"><div><h3>Spending by category</h3><p>Expense totals for the last six months</p></div></div>
+            <div class="analytics-chart-wrap"><canvas id="analytics-category-chart"></canvas><div class="chart-empty" id="analytics-category-empty">Add expenses to see your category breakdown.</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="budgets-view" class="hidden">
+        <div class="section-intro"><div><h2>Budget planner</h2><p>Give every rupee a purpose.</p></div><button class="primary-btn" id="budget-edit-2">✎ Set monthly budget</button></div>
+        <article class="panel budget-large"><div class="budget-large-top"><div><span class="eyebrow">YOUR MONTHLY PLAN</span><h2 id="budget-page-total">₹15,000</h2><p>Monthly spending limit</p></div><div class="budget-ring" id="budget-ring"><span id="ring-percent">0%</span><small>used</small></div></div><div class="progress-track large"><div class="progress-fill" id="budget-progress-2"></div></div><div class="budget-summary"><div><span class="legend-dot purple-dot"></span><span>Spent</span><strong id="budget-page-spent">₹0</strong></div><div><span class="legend-dot green-dot"></span><span>Remaining</span><strong id="budget-page-remaining">₹15,000</strong></div></div><p class="budget-advice" id="budget-advice">Start by recording your expenses to see your progress here.</p></article>
+      </section>
+
+      <section id="profile-view" class="hidden">
+        <div class="section-intro"><div><h2>Profile</h2><p>Manage your SpendWise account.</p></div></div>
+        <article class="panel profile-panel">
+          <div class="profile-header">
+            <div class="profile-badge" id="profile-initials">SU</div>
+            <div>
+              <p class="eyebrow">ACCOUNT HOLDER</p>
+              <h3 id="profile-name-display">User Name</h3>
+            </div>
+          </div>
+
+          <form id="profile-form" class="profile-form">
+            <div class="profile-grid">
+              <label>Full name<input id="profile-name" type="text" maxlength="40" required></label>
+              <label>Email<input id="profile-email" type="email" required></label>
+              <label>Phone<input id="profile-phone" type="tel" maxlength="20" placeholder="+91 98765 43210"></label>
+              <label>City<input id="profile-city" type="text" maxlength="40" placeholder="Bengaluru"></label>
+              <label>Occupation<input id="profile-occupation" type="text" maxlength="40" placeholder="Product Designer"></label>
+              <label>Currency<select id="profile-currency"><option value="INR">INR (₹)</option><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option></select></label>
+              <label>Monthly goal (₹)<input id="profile-goal" type="number" min="0" step="100" placeholder="25000"></label>
+              <label class="full-span">About me<textarea id="profile-about" rows="3" maxlength="160" placeholder="Short financial focus or life goal"></textarea></label>
+            </div>
+            <div class="profile-actions">
+              <button type="submit" class="primary-btn">Save changes</button>
+              <button type="button" class="ghost-btn" id="profile-logout">Logout</button>
+            </div>
+          </form>
+
+          <div class="profile-meta">
+            <div><span>Member since</span><strong id="member-since">—</strong></div>
+            <div><span>Current plan</span><strong>Personal</strong></div>
+            <div><span>Last status</span><strong id="member-status">Ready to track</strong></div>
+          </div>
+        </article>
+      </section>
+
+      <footer>SpendWise <span>•</span> Your personal finance companion</footer>
+    </main>
+
+    <div class="modal-backdrop hidden" id="transaction-modal">
+      <div class="modal">
+        <div class="modal-heading"><div><p class="eyebrow">MONEY MOVEMENT</p><h2>Add transaction</h2></div><button class="close-btn" id="close-modal" aria-label="Close">×</button></div>
+        <form id="transaction-form">
+          <div class="type-toggle"><button type="button" class="type-choice selected" data-type="expense">Expense</button><button type="button" class="type-choice" data-type="income">Income</button></div>
+          <label>Transaction name<input id="tx-name" required maxlength="70" placeholder="e.g. Groceries, Salary"></label>
+          <div class="form-row"><label>Amount (₹)<input id="tx-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label><label>Date<input id="tx-date" type="date" required></label></div>
+          <label>Category<select id="tx-category" required><option>Food & Dining</option><option>Transport</option><option>Shopping</option><option>Bills & Utilities</option><option>Health</option><option>Education</option><option>Entertainment</option><option>Salary</option><option>Freelance</option><option>Other</option></select></label>
+          <label>Note <span class="optional">(optional)</span><input id="tx-note" maxlength="120" placeholder="Add a short note"></label>
+          <button type="submit" class="primary-btn full-btn">Save transaction</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="budget-modal">
+      <div class="modal small-modal"><div class="modal-heading"><div><p class="eyebrow">PLAN AHEAD</p><h2>Monthly budget</h2></div><button class="close-btn" id="close-budget" aria-label="Close">×</button></div><form id="budget-form"><p class="modal-help">Choose the maximum amount you want to spend each month.</p><label>Budget amount (₹)<input id="budget-input" type="number" min="1" step="1" required></label><button type="submit" class="primary-btn full-btn">Save budget</button></form></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
