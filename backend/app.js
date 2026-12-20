@@ -1,10 +1,18 @@
 import 'dotenv/config';
 import dns from 'node:dns';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
 import transactionRoutes from './routes/transactions.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const frontendDistDir = path.resolve(__dirname, '../frontend/dist');
+const frontendIndexHtml = path.join(frontendDistDir, 'index.html');
 
 const app = express();
 
@@ -17,7 +25,13 @@ app.use(
   cors({
     origin(origin, callback) {
       // Allow same-origin, server-to-server, and configured frontend origins (including *.vercel.app previews when configured)
-      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
+      if (
+        !origin ||
+        allowedOrigins.includes('*') ||
+        allowedOrigins.includes(origin) ||
+        /\.vercel\.app$/.test(origin) ||
+        /\.onrender\.com$/.test(origin)
+      ) {
         return callback(null, true);
       }
       return callback(new Error('Origin not allowed by CORS'));
@@ -60,15 +74,30 @@ export async function connectDB() {
 }
 
 app.get('/api/health', async (_req, res) => {
+  if (!process.env.MONGODB_URI) {
+    return res.json({
+      status: 'ok',
+      database: 'not_configured',
+      demoModeAvailable: true,
+      timestamp: new Date().toISOString()
+    });
+  }
   try {
-    if (process.env.MONGODB_URI) await connectDB();
+    await connectDB();
     return res.json({
       status: 'ok',
       database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+      demoModeAvailable: true,
       timestamp: new Date().toISOString()
     });
   } catch (error) {
-    return res.status(503).json({ status: 'degraded', message: error.message });
+    return res.json({
+      status: 'ok',
+      database: 'degraded',
+      demoModeAvailable: true,
+      message: error.message,
+      timestamp: new Date().toISOString()
+    });
   }
 });
 
@@ -89,6 +118,12 @@ app.use('/api', async (_req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 
+if (!process.env.VERCEL && fs.existsSync(frontendIndexHtml)) {
+  app.use(express.static(frontendDistDir));
+  app.get(/^\/(?!api(?:\/|$)).*/, (_req, res) => res.sendFile(frontendIndexHtml));
+}
+
+app.use('/api', (req, res) => res.status(404).json({ message: `Route not found: ${req.method} ${req.path}` }));
 app.use((req, res) => res.status(404).json({ message: `Route not found: ${req.method} ${req.path}` }));
 app.use((error, _req, res, _next) => {
   if (error?.code === 11000) return res.status(409).json({ message: 'An account with this email already exists.' });
